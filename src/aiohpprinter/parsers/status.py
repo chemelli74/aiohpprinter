@@ -26,7 +26,8 @@ def parse_status(document: dict[str, Any]) -> HpPrinterStatus:
     """Build status data from a parsed `ProductStatusDyn` document.
 
     A printer may report more than one `Status` entry (for example one per
-    active job); the first one carries the overall `StatusCategory`.
+    active job); the first non-informational one carries the overall
+    `StatusCategory`. If every entry is informational, the first is used.
     """
     entries = as_list(get_path(document, _ROOT_PATH))
     status = next(
