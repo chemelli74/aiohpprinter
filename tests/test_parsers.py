@@ -176,7 +176,7 @@ def test_status_uses_first_entry_when_the_printer_reports_several() -> None:
     ],
 )
 def test_status_skips_informational_entries(
-    entries: str, expected_status: str, expected_message: str | None
+    entries: str, expected_status: str, expected_message: str
 ) -> None:
     """Informational `genuineHP` entries are skipped in favour of the real status."""
     document = parse_document(f"<ProductStatusDyn>{entries}</ProductStatusDyn>")
