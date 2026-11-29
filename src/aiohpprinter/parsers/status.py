@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from aiohpprinter.models import _DEVICE_STATUSES, HpPrinterStatus
+from aiohpprinter.models import HpPrinterStatus
 from aiohpprinter.xml import get_path
 
 from .common import as_list, first, first_text, text
@@ -16,6 +16,10 @@ if TYPE_CHECKING:
     from typing import Any
 
 _ROOT_PATH = "ProductStatusDyn.Status"
+
+
+# Informational entries some firmware lists before the device state.
+_INFORMATIONAL_CATEGORIES = {"genuinehp"}
 
 
 def parse_status(document: dict[str, Any]) -> HpPrinterStatus:
@@ -29,7 +33,8 @@ def parse_status(document: dict[str, Any]) -> HpPrinterStatus:
         (
             entry
             for entry in entries
-            if (text(entry, "StatusCategory") or "").lower() in _DEVICE_STATUSES
+            if (text(entry, "StatusCategory") or "").lower()
+            not in _INFORMATIONAL_CATEGORIES
         ),
         first(entries),
     )
