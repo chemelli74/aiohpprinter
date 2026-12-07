@@ -37,8 +37,8 @@ def _parse_item(item: dict[str, Any]) -> HpAdapter:
     return HpAdapter(
         name=text(item, "HardwareConfig.Name"),
         connectivity_port_type=text(item, "HardwareConfig.DeviceConnectivityPortType"),
-        mac_address=text(item, "HardwareConfig.MacAddress"),
         is_connected=boolean(item, "HardwareConfig.IsConnected", ("true",)),
+        mac_address=text(item, "HardwareConfig.MacAddress"),
         signal_strength=integer(item, f"{_SIGNAL_PATH}.SignalStrength"),
         # A powered-off radio reports 0 dBm; a real reading is always negative.
         signal_dbm=signal_dbm if signal_dbm is not None and signal_dbm < 0 else None,

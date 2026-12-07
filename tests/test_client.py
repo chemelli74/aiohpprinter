@@ -176,8 +176,8 @@ async def test_adapters_via_json_content_type(
         HpAdapter(
             name="Wifi1",
             connectivity_port_type="EmbeddedWifi",
-            mac_address="7C4D8F000001",
             is_connected=True,
+            mac_address="7C4D8F000001",
         )
     ]
 

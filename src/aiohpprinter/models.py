@@ -252,8 +252,8 @@ class HpAdapter:
 
     name: str | None = None
     connectivity_port_type: str | None = None
-    mac_address: str | None = None
     is_connected: bool | None = None
+    mac_address: str | None = None
     signal_strength: int | None = None
     signal_dbm: int | None = None
 
