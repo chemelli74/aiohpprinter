@@ -119,16 +119,19 @@
     {
       "name": "Wifi0",
       "connectivity_port_type": "wifiEmbedded",
+      "mac_address": "REDACTED",
       "is_connected": true
     },
     {
       "name": "Wifi1",
       "connectivity_port_type": "wifiEmbedded",
+      "mac_address": "REDACTED",
       "is_connected": true
     },
     {
       "name": "usb0",
       "connectivity_port_type": "usb",
+      "mac_address": null,
       "is_connected": false
     }
   ],

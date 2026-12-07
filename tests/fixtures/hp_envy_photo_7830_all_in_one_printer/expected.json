@@ -119,21 +119,25 @@
     {
       "name": "Eth0",
       "connectivity_port_type": "ethernet",
+      "mac_address": "REDACTED",
       "is_connected": true
     },
     {
       "name": "Wifi0",
       "connectivity_port_type": "wifiEmbedded",
+      "mac_address": "REDACTED",
       "is_connected": false
     },
     {
       "name": "Wifi1",
       "connectivity_port_type": "wifiEmbedded",
+      "mac_address": "REDACTED",
       "is_connected": true
     },
     {
       "name": "Usb0",
       "connectivity_port_type": "usb",
+      "mac_address": null,
       "is_connected": false
     }
   ],

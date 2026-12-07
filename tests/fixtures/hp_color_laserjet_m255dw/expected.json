@@ -201,16 +201,19 @@
     {
       "name": "eth0",
       "connectivity_port_type": "ethernet",
+      "mac_address": "REDACTED",
       "is_connected": true
     },
     {
       "name": "wifi0",
       "connectivity_port_type": "wifiEmbedded",
+      "mac_address": "REDACTED",
       "is_connected": false
     },
     {
       "name": "wifiUAP",
       "connectivity_port_type": "wifiEmbedded",
+      "mac_address": "REDACTED",
       "is_connected": null
     }
   ],

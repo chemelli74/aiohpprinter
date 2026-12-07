@@ -252,6 +252,7 @@ class HpAdapter:
 
     name: str | None = None
     connectivity_port_type: str | None = None
+    mac_address: str | None = None
     is_connected: bool | None = None
 
 
