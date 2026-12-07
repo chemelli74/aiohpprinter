@@ -120,19 +120,25 @@
       "name": "Wifi0",
       "connectivity_port_type": "wifiEmbedded",
       "mac_address": "REDACTED",
-      "is_connected": true
+      "is_connected": true,
+      "signal_strength": 2,
+      "signal_dbm": -76
     },
     {
       "name": "Wifi1",
       "connectivity_port_type": "wifiEmbedded",
       "mac_address": "REDACTED",
-      "is_connected": true
+      "is_connected": true,
+      "signal_strength": null,
+      "signal_dbm": null
     },
     {
       "name": "usb0",
       "connectivity_port_type": "usb",
       "mac_address": null,
-      "is_connected": false
+      "is_connected": false,
+      "signal_strength": null,
+      "signal_dbm": null
     }
   ],
   "eprint": {

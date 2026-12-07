@@ -254,6 +254,8 @@ class HpAdapter:
     connectivity_port_type: str | None = None
     mac_address: str | None = None
     is_connected: bool | None = None
+    signal_strength: int | None = None
+    signal_dbm: int | None = None
 
 
 @dataclass(frozen=True, slots=True)
