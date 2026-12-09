@@ -275,6 +275,13 @@ Thanks goes to these wonderful people ([emoji key](https://allcontributors.org/d
                 </a>
             </td>
             <td align="center">
+                <a href="https://github.com/bannanenbaer">
+                    <img src="https://avatars.githubusercontent.com/u/254690040?v=4" width="100;" alt="bannanenbaer"/>
+                    <br />
+                    <sub><b>Bannanenbaer</b></sub>
+                </a>
+            </td>
+            <td align="center">
                 <a href="https://github.com/tr4nt0r">
                     <img src="https://avatars.githubusercontent.com/u/4445816?v=4" width="100;" alt="tr4nt0r"/>
                     <br />
