@@ -122,6 +122,33 @@ and redirect others to HTTPS: redirects are always followed.
 | Network adaptor statistics        | `/DevMgmt/IOConfigDyn.xml`         | Link status, speed/duplex, packet counters      |
 | Event, error and job logs         | `/DevMgmt/ProductLogsDyn.xml`      | Job entries include driver user ID and job name |
 
+Newer firmware (for example the HP Color LaserJet Pro MFP 3301-3304
+family) no longer serves `/DevMgmt/*.xml` and answers it with HTTP 404.
+`aiohpprinter` then falls back to the JSON CDM API, which answers these
+endpoints without authentication, and keeps using it for that printer:
+
+| Data                           | CDM endpoint                           | Notes                                              |
+| ------------------------------ | -------------------------------------- | -------------------------------------------------- |
+| Status                         | `/cdm/system/v1/status`                | Same status values as the XML endpoint             |
+| Device identity                | `/cdm/system/v1/identity`              | Model, serial number, firmware                     |
+| Consumables (ink/toner)        | `/cdm/supply/v1/suppliesPublic`        | Level state and part number only; no percentage    |
+| Printer/scanner/copy/fax usage | `/cdm/deviceUsage/v1/lifetimeCounters` | Page counters; no scan application counters in CDM |
+
+Network adapters, ePrint, Wireless Direct, adaptor statistics, logs and
+the scan application counters have no unauthenticated CDM counterpart. On
+such a printer `update()` does not request them and leaves those fields
+`None` (or an empty list). Calling `adapters()`, `eprint()`, `wifi()`,
+`io_config()`, `logs()` or `scan_usage()` on such a printer raises
+`HpPrinterUnsupportedError`; once CDM is detected, without any request.
+
+Each method requests its own endpoint of the protocol known so far (XML
+while it is unknown), so an XML printer costs no extra request. Only when
+an XML endpoint answers 404 before the protocol is known is the status
+endpoint checked. Only `status()` switches the protocol: when the status
+endpoint of the current protocol answers 404, it tries the other one and
+keeps whichever answers, so a firmware update from XML to CDM (or back) is
+picked up without reloading. Timeouts and other errors never switch it.
+
 Only the status endpoint is treated as required (it is what `is_online()`
 and `update()` use to decide whether the printer is reachable at all).
 Every other endpoint is optional: not every HP printer supports scanning,
@@ -138,7 +165,7 @@ HpPrinterError
 ├── HpPrinterTimeoutError      # request exceeded the client timeout
 ├── HpPrinterHttpError         # non-2xx HTTP status (`.status` holds it)
 ├── HpPrinterParseError        # response body was not valid XML/JSON
-└── HpPrinterUnsupportedError  # reserved for a required feature genuinely absent
+└── HpPrinterUnsupportedError  # the printer's protocol lacks the feature (e.g. scan_usage() on CDM)
 ```
 
 The single-endpoint methods (`device()`, `status()`, `consumables()`, ...)
