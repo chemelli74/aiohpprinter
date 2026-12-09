@@ -1,5 +1,17 @@
 # Changelog
 
+## v3.9.0 (2026-12-09)
+
+### Documentation
+
+- Contrib-readme-action has updated readme ([`d7bc162`](https://github.com/chemelli74/aiohpprinter/commit/d7bc1622e9e7ddf2155a1189cd71771cf4f0fd33))
+
+
+### Features
+
+- Add cdm api fallback for newer hp laserjets ([`34a0c97`](https://github.com/chemelli74/aiohpprinter/commit/34a0c97c7cdf4e8b96bf7751a1f4582c6363a2de))
+
+
 ## v3.8.1 (2026-12-08)
 
 ### Bug fixes
