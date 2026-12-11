@@ -1,5 +1,12 @@
 # Changelog
 
+## v3.9.1 (2026-12-11)
+
+### Bug fixes
+
+- Replace orjson with meteorjson ([`11d38fe`](https://github.com/chemelli74/aiohpprinter/commit/11d38fe75cb10819ec366617cb6699bb22f1a267))
+
+
 ## v3.9.0 (2026-12-09)
 
 ### Documentation
