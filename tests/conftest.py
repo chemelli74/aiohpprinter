@@ -12,7 +12,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
 
-import orjson
+import meteorjson
 import pytest
 from aiohttp import ClientSession, ClientTimeout, TCPConnector, web
 from aiohttp.test_utils import TestServer
@@ -86,7 +86,7 @@ def load_expected(fixture_dir: Path) -> dict[str, Any]:
         return {}
 
     return cast(
-        "dict[str, Any]", orjson.loads(expected_path.read_text(encoding="utf-8"))
+        "dict[str, Any]", meteorjson.loads(expected_path.read_text(encoding="utf-8"))
     )
 
 
