@@ -11,7 +11,7 @@ The endpoints parsed here answer without authentication:
 - ``/cdm/system/v1/status`` - operational status.
 - ``/cdm/system/v1/identity`` - model, serial number, firmware.
 - ``/cdm/supply/v1/suppliesPublic`` - ink/toner supplies (level state,
-  order part number, capacity; no percentage).
+  order part number, estimated percentage and pages remaining).
 - ``/cdm/deviceUsage/v1/lifetimeCounters`` - page, scan and fax counters.
 
 They map onto the same models as the XML endpoints, so callers do not need
@@ -40,7 +40,7 @@ from aiohpprinter.models import (
 )
 from aiohpprinter.xml import get_path
 
-from .common import as_list, integer, text, timestamp
+from .common import as_list, integer, number, text, timestamp
 
 if TYPE_CHECKING:
     from typing import Any
@@ -82,9 +82,16 @@ def parse_cdm_consumables(document: dict[str, Any]) -> dict[str, HpConsumable]:
     """Build ink/toner consumables, keyed by color code, from ``suppliesPublic``.
 
     Only supplies whose ``supplyType`` is in :data:`CDM_MARKING_SUPPLY_TYPES`
-    are returned. The public endpoint has no percentage, so
-    ``percentage_level_remaining`` stays `None` and ``state`` carries the
-    level state (``"ok"``, ``"low"``, ``"veryLow"``, ...).
+    are returned. ``state`` carries the level state (``"ok"``, ``"low"``,
+    ``"veryLow"``, ...).
+
+    ``percentLifeDisplay`` and ``approximatePagesRemainingDisplay`` are the
+    estimated percentage and pages remaining that the embedded web server
+    itself displays, the CDM counterparts of the XML
+    ``ConsumablePercentageLevelRemaining`` and ``EstimatedPagesRemaining``.
+    The printer omits them once a supply is past its estimated end of life
+    (their ``*DisplaySymbol`` sibling is then ``"depleted"``); those fields
+    then stay `None`.
     """
     consumables: dict[str, HpConsumable] = {}
 
@@ -103,6 +110,8 @@ def parse_cdm_consumables(document: dict[str, Any]) -> dict[str, HpConsumable]:
             state=text(item, "levelState"),
             brand=text(item, "brand"),
             station=text(item, "slot"),
+            percentage_level_remaining=number(item, "percentLifeDisplay"),
+            estimated_pages_remaining=integer(item, "approximatePagesRemainingDisplay"),
             selectibility_number=text(item, "orderSelectabilityNumber"),
             manufactured_at=timestamp(item, "manufactureDate"),
             serial_number=text(item, "serialNumber"),
