@@ -203,6 +203,13 @@ def test_status_uses_first_entry_when_the_printer_reports_several() -> None:
             "Power Save",
             id="cartridgelow-then-real",
         ),
+        pytest.param(
+            "<Status><StatusCategory>nonHPSupplyDetected</StatusCategory></Status>"
+            "<Status><StatusCategory>inPowerSave</StatusCategory></Status>",
+            "inpowersave",
+            None,
+            id="nonhpsupplydetected-then-real",
+        ),
     ],
 )
 def test_status_skips_informational_entries(
