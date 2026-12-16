@@ -9,9 +9,12 @@ Usage:
 
 Every endpoint `aiohpprinter` reads is fetched, plus every resource the
 printer advertises in `/DevMgmt/DiscoveryTree.xml` (useful when adding
-parser support for new fields later). Identifying values are redacted, and
-an `expected.json` golden file is generated from what the current parsers
-return for the sanitized documents - review it before committing.
+parser support for new fields later). Printers whose firmware answers
+`/DevMgmt/ProductStatusDyn.xml` with HTTP 404 speak the JSON CDM API
+instead; their CDM endpoints are fetched in its place. Identifying values
+are redacted, and an `expected.json` golden file is generated from what the
+current parsers return for the sanitized documents - review it before
+committing.
 """
 
 import asyncio
@@ -31,6 +34,10 @@ from defusedxml.ElementTree import fromstring
 
 from aiohpprinter.const import (
     ENDPOINT_ADAPTERS,
+    ENDPOINT_CDM_IDENTITY,
+    ENDPOINT_CDM_LIFETIME_COUNTERS,
+    ENDPOINT_CDM_STATUS,
+    ENDPOINT_CDM_SUPPLIES,
     ENDPOINT_CONSUMABLE_CONFIG,
     ENDPOINT_EPRINT_CONFIG,
     ENDPOINT_IO_CONFIG,
@@ -44,6 +51,13 @@ from aiohpprinter.const import (
 from aiohpprinter.exceptions import HpPrinterParseError
 from aiohpprinter.parsers import (
     parse_adapters,
+    parse_cdm_consumables,
+    parse_cdm_copy_usage,
+    parse_cdm_device,
+    parse_cdm_fax_usage,
+    parse_cdm_printer_usage,
+    parse_cdm_scanner_usage,
+    parse_cdm_status,
     parse_consumables,
     parse_copy_usage,
     parse_device,
@@ -75,6 +89,13 @@ LIBRARY_ENDPOINTS = (
     ENDPOINT_PRODUCT_LOGS,
 )
 
+CDM_ENDPOINTS = (
+    ENDPOINT_CDM_STATUS,
+    ENDPOINT_CDM_IDENTITY,
+    ENDPOINT_CDM_SUPPLIES,
+    ENDPOINT_CDM_LIFETIME_COUNTERS,
+)
+
 REDACTED = "REDACTED"
 
 #: Local element/key names whose value identifies the printer, its owner or
@@ -85,7 +106,7 @@ SENSITIVE_NAMES = re.compile(
     r"ConsumableID|ConsumableRawData|\w*Signature|"
     r"MacAddress|HardwareAddress|\w*BSSID|SSID|"
     r"\w*IP(v[46])?Address|\w*Gateway|DNSServer\w*|ConfigurationServer|"
-    r"\w*Hostname|DomainName|FQDN|\w*ServiceName|"
+    r"\w*Hostname|DomainName|FQDN|\w*ServiceName|\w*ServiceCode|"
     r"\w*UserID|\w*UserName|\w*JobName|"
     r"\w*EmailAddress|Email|(?!Show)\w*Passphrase|\w*Password|PreSharedKey|PIN|"
     r"FriendlyName|\w*Contact\w*|Location|DeviceLocation|AssetNumber|CompanyName|"
@@ -122,6 +143,8 @@ MAC_ADDRESS = re.compile(r"\b[0-9A-Fa-f]{2}(?:[:-][0-9A-Fa-f]{2}){5}\b")
 #: in `ShopForSupplies.xml`'s `DeviceInfoData`), which repeats the serial
 #: number already redacted from `DeviceInfoDeviceID`/`RequesterID`.
 DEVICE_ID_SERIAL = re.compile(r"(?i)(?<=;SN:)[^;]+(?=;)")
+#: The API version segment of a CDM endpoint path (e.g. `v1`).
+CDM_VERSION_SEGMENT = re.compile(r"^v\d+$")
 
 
 @dataclasses.dataclass
@@ -140,7 +163,7 @@ def get_arguments() -> Namespace:
     parser.add_argument(
         "--model",
         help='Printer model, e.g. "HP OfficeJet Pro 9022e" '
-        "(default: derived from ProductConfigDyn.xml)",
+        "(default: derived from ProductConfigDyn.xml or the CDM identity)",
     )
     parser.add_argument("--port", type=int, default=None, help="EWS port")
     parser.add_argument("--ssl", action="store_true", help="Use HTTPS for the EWS")
@@ -158,6 +181,8 @@ def get_arguments() -> Namespace:
 def detect_model(captures: dict[str, Capture]) -> str | None:
     """Return the exact model name reported by `ProductConfigDyn.xml`.
 
+    On a CDM printer the name comes from `/cdm/system/v1/identity`.
+
     Many models only report their family as `MakeAndModel` (e.g. "HP
     OfficeJet Pro 9020 series", "ENVY Photo 7800 All-in-One Printer
     series") and the variant as `SKUIdentifier` (e.g. "9022e", "7830"). The
@@ -165,10 +190,13 @@ def detect_model(captures: dict[str, Capture]) -> str | None:
     other models put a product code (e.g. "1MR78B") there. Names without
     the manufacturer get it prefixed.
     """
-    if (capture := captures.get(ENDPOINT_PRODUCT_CONFIG)) is None:
+    if capture := captures.get(ENDPOINT_PRODUCT_CONFIG):
+        device = parse_device(parse_document(capture.content))
+    elif capture := captures.get(ENDPOINT_CDM_IDENTITY):
+        device = parse_cdm_device(parse_json_document(capture.content))
+    else:
         return None
 
-    device = parse_device(parse_document(capture.content))
     make_and_model: str | None = device.make_and_model
     if make_and_model is None:
         return None
@@ -191,7 +219,15 @@ def model_slug(model: str) -> str:
 
 
 def filename_for(endpoint: str, *, is_json: bool) -> str:
-    """Return the fixture filename `tests/conftest.py` expects for `endpoint`."""
+    """Return the fixture filename `tests/conftest.py` expects for `endpoint`.
+
+    CDM endpoints share basenames (`status`, `identity`), so they are named
+    after their path without the API version, e.g. `cdm_system_status.json`.
+    """
+    parts = PurePosixPath(endpoint).parts[1:]
+    if parts and parts[0] == "cdm":
+        stem = "_".join(part for part in parts if not CDM_VERSION_SEGMENT.match(part))
+        return f"{stem}.json"
     name = PurePosixPath(endpoint).name
     stem = name.removesuffix(".xml")
     return f"{stem}.json" if is_json else f"{stem}.xml"
@@ -318,10 +354,13 @@ def to_json_safe(value: Any) -> Any:  # noqa: ANN401
 def build_expected(captures: dict[str, Capture]) -> dict[str, Any]:
     """Parse the sanitized library endpoints into `expected.json` content."""
     documents: dict[str, dict[str, Any]] = {}
-    for endpoint in LIBRARY_ENDPOINTS:
+    for endpoint in (*LIBRARY_ENDPOINTS, *CDM_ENDPOINTS):
         if capture := captures.get(endpoint):
             parse = parse_json_document if capture.is_json else parse_document
             documents[endpoint] = parse(capture.content)
+
+    if ENDPOINT_CDM_STATUS in documents:
+        return build_cdm_expected(documents)
 
     expected: dict[str, Any] = {}
     if document := documents.get(ENDPOINT_PRODUCT_CONFIG):
@@ -350,6 +389,23 @@ def build_expected(captures: dict[str, Capture]) -> dict[str, Any]:
         expected["io_config"] = parse_io_config(document)
     if document := documents.get(ENDPOINT_PRODUCT_LOGS):
         expected["logs"] = parse_logs(document)
+
+    return {key: to_json_safe(value) for key, value in expected.items()}
+
+
+def build_cdm_expected(documents: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    """Parse the sanitized CDM endpoints into `expected.json` content."""
+    expected: dict[str, Any] = {}
+    if document := documents.get(ENDPOINT_CDM_IDENTITY):
+        expected["device"] = parse_cdm_device(document)
+    expected["status"] = parse_cdm_status(documents[ENDPOINT_CDM_STATUS])
+    if document := documents.get(ENDPOINT_CDM_SUPPLIES):
+        expected["consumables"] = parse_cdm_consumables(document)
+    if document := documents.get(ENDPOINT_CDM_LIFETIME_COUNTERS):
+        expected["printer_usage"] = parse_cdm_printer_usage(document)
+        expected["scanner_usage"] = parse_cdm_scanner_usage(document)
+        expected["copy_usage"] = parse_cdm_copy_usage(document)
+        expected["fax_usage"] = parse_cdm_fax_usage(document)
 
     return {key: to_json_safe(value) for key, value in expected.items()}
 
@@ -385,7 +441,18 @@ async def capture(args: Namespace) -> dict[str, Capture] | None:
                 captures[endpoint] = result
 
         if ENDPOINT_PRODUCT_STATUS not in captures:
-            print(f"{ENDPOINT_PRODUCT_STATUS} is required but was not captured")
+            print("No XML status, trying the CDM API")
+            for endpoint in CDM_ENDPOINTS:
+                if result := await fetch(session, base_url, endpoint):
+                    captures[endpoint] = result
+
+        if ENDPOINT_PRODUCT_STATUS not in captures and (
+            ENDPOINT_CDM_STATUS not in captures
+        ):
+            print(
+                f"{ENDPOINT_PRODUCT_STATUS} or {ENDPOINT_CDM_STATUS} is required "
+                "but neither was captured"
+            )
             return None
 
         if not args.no_discovery and (
