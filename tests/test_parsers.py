@@ -205,9 +205,10 @@ def test_status_uses_first_entry_when_the_printer_reports_several() -> None:
         ),
         pytest.param(
             "<Status><StatusCategory>nonHPSupplyDetected</StatusCategory></Status>"
-            "<Status><StatusCategory>inPowerSave</StatusCategory></Status>",
+            "<Status><StatusCategory>inPowerSave</StatusCategory>"
+            '<LocString lang="en">Power Save</LocString></Status>',
             "inpowersave",
-            None,
+            "Power Save",
             id="nonhpsupplydetected-then-real",
         ),
     ],
