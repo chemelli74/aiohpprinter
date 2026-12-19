@@ -460,8 +460,10 @@ async def capture(args: Namespace) -> dict[str, Capture] | None:
         ):
             captures[ENDPOINT_DISCOVERY_TREE] = tree
             for endpoint in discovered_endpoints(tree.content):
-                if endpoint not in captures and (
-                    result := await fetch(session, base_url, endpoint)
+                if (
+                    endpoint not in captures
+                    and endpoint not in CDM_ENDPOINTS
+                    and (result := await fetch(session, base_url, endpoint))
                 ):
                     captures[endpoint] = result
 
