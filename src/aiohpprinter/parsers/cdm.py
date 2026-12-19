@@ -11,7 +11,8 @@ The endpoints parsed here answer without authentication:
 - ``/cdm/system/v1/status`` - operational status.
 - ``/cdm/system/v1/identity`` - model, serial number, firmware.
 - ``/cdm/supply/v1/suppliesPublic`` - ink/toner supplies (level state,
-  order part number, capacity; no percentage).
+  order part number, capacity; inkjets also report a display percentage
+  and an estimated page count).
 - ``/cdm/deviceUsage/v1/lifetimeCounters`` - page, scan and fax counters.
 
 They map onto the same models as the XML endpoints, so callers do not need
@@ -19,7 +20,7 @@ to know which protocol a printer speaks. A model field is only filled where
 the CDM value means the same as its XML counterpart; everything else stays
 `None` (for example a consumable's ``family_name``, ``usage_state`` and
 ``max_capacity``, whose CDM look-alikes ``productNumber``, ``supplyState``
-and a page-based ``capacity`` mean something else). The scan application
+and a ``capacity`` in pages or milligrams mean something else). The scan application
 counters (:class:`~aiohpprinter.models.HpScanUsage`) have no CDM
 counterpart at all.
 """
@@ -40,7 +41,7 @@ from aiohpprinter.models import (
 )
 from aiohpprinter.xml import get_path
 
-from .common import as_list, integer, text, timestamp
+from .common import as_list, integer, percentage, text, timestamp
 
 if TYPE_CHECKING:
     from typing import Any
@@ -82,9 +83,10 @@ def parse_cdm_consumables(document: dict[str, Any]) -> dict[str, HpConsumable]:
     """Build ink/toner consumables, keyed by color code, from ``suppliesPublic``.
 
     Only supplies whose ``supplyType`` is in :data:`CDM_MARKING_SUPPLY_TYPES`
-    are returned. The public endpoint has no percentage, so
-    ``percentage_level_remaining`` stays `None` and ``state`` carries the
-    level state (``"ok"``, ``"low"``, ``"veryLow"``, ...).
+    are returned. ``state`` carries the level state (``"ok"``, ``"low"``,
+    ``"veryLow"``, ...). ``percentLifeDisplay`` and
+    ``approximatePagesRemainingDisplay`` are rounded values the printer shows
+    on its panel; laser firmware omits both once a cartridge is depleted.
     """
     consumables: dict[str, HpConsumable] = {}
 
@@ -103,8 +105,12 @@ def parse_cdm_consumables(document: dict[str, Any]) -> dict[str, HpConsumable]:
             state=text(item, "levelState"),
             brand=text(item, "brand"),
             station=text(item, "slot"),
+            percentage_level_remaining=percentage(item, "percentLifeDisplay"),
+            estimated_pages_remaining=integer(item, "approximatePagesRemainingDisplay"),
             selectibility_number=text(item, "orderSelectabilityNumber"),
             manufactured_at=timestamp(item, "manufactureDate"),
+            installed_at=timestamp(item, "firstInstallDate"),
+            warranty_expires_at=timestamp(item, "warrantyEndDate"),
             serial_number=text(item, "serialNumber"),
             product_number=text(item, "orderPartNumber"),
             unique_id=text(item, "supplyUniqueId"),
