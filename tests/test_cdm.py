@@ -635,6 +635,73 @@ def test_parse_cdm_consumables_filters_supplies() -> None:
     assert list(parse_cdm_consumables(document)) == ["CMY", "K"]
 
 
+def test_parse_cdm_consumables_reads_displayed_levels() -> None:
+    """A supply with life left reports its displayed percentage and pages.
+
+    Trimmed from a real HP Color LaserJet Pro MFP 3302 (firmware
+    6.28.3.30) with its introductory toners still mostly full.
+    """
+    document = {
+        "suppliesList": [
+            {
+                "approximatePagesRemainingDisplay": 250,
+                "approximatePagesRemainingDisplaySymbol": "none",
+                "capacity": 600,
+                "capacityUnit": "pages",
+                "levelState": "ok",
+                "percentLifeDisplay": 80,
+                "percentLifeDisplaySymbol": "none",
+                "supplyColorCode": "K",
+                "supplyState": "ok",
+                "supplyType": "tonerCartridge",
+            },
+            {
+                "approximatePagesRemainingDisplay": 100,
+                "approximatePagesRemainingDisplaySymbol": "none",
+                "capacity": 500,
+                "capacityUnit": "pages",
+                "levelState": "ok",
+                "percentLifeDisplay": 70,
+                "percentLifeDisplaySymbol": "none",
+                "supplyColorCode": "M",
+                "supplyState": "ok",
+                "supplyType": "tonerCartridge",
+            },
+        ]
+    }
+
+    levels = {
+        key: (
+            consumable.percentage_level_remaining,
+            consumable.estimated_pages_remaining,
+        )
+        for key, consumable in parse_cdm_consumables(document).items()
+    }
+
+    assert levels == {"K": (80.0, 250), "M": (70.0, 100)}
+
+
+def test_parse_cdm_consumables_depleted_supply_has_no_levels() -> None:
+    """A depleted supply omits the displayed values, so they stay `None`."""
+    document = {
+        "suppliesList": [
+            {
+                "approximatePagesRemainingDisplaySymbol": "depleted",
+                "levelState": "veryLow",
+                "percentLifeDisplaySymbol": "depleted",
+                "supplyColorCode": "K",
+                "supplyState": "warning",
+                "supplyType": "tonerCartridge",
+            }
+        ]
+    }
+
+    consumable = parse_cdm_consumables(document)["K"]
+
+    assert consumable.percentage_level_remaining is None
+    assert consumable.estimated_pages_remaining is None
+
+
 def test_parse_cdm_consumables_without_supplies_list() -> None:
     """A document without `suppliesList` yields no consumables."""
     assert parse_cdm_consumables({}) == {}

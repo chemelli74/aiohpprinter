@@ -131,7 +131,7 @@ endpoints without authentication, and keeps using it for that printer:
 | ------------------------------ | -------------------------------------- | -------------------------------------------------- |
 | Status                         | `/cdm/system/v1/status`                | Same status values as the XML endpoint             |
 | Device identity                | `/cdm/system/v1/identity`              | Model, serial number, firmware                     |
-| Consumables (ink/toner)        | `/cdm/supply/v1/suppliesPublic`        | Level state and part number only; no percentage    |
+| Consumables (ink/toner)        | `/cdm/supply/v1/suppliesPublic`        | Level state, part number, estimated % and pages    |
 | Printer/scanner/copy/fax usage | `/cdm/deviceUsage/v1/lifetimeCounters` | Page counters; no scan application counters in CDM |
 
 Network adapters, ePrint, Wireless Direct, adaptor statistics, logs and
