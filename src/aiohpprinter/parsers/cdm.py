@@ -87,6 +87,10 @@ def parse_cdm_consumables(document: dict[str, Any]) -> dict[str, HpConsumable]:
     ``"veryLow"``, ...). ``percentLifeDisplay`` and
     ``approximatePagesRemainingDisplay`` are rounded values the printer shows
     on its panel; laser firmware omits both once a cartridge is depleted.
+    ``estimated_pages_remaining`` keeps the page count even when
+    ``approximatePagesRemainingDisplaySymbol`` marks it as a bound
+    (``"lessThan"``, ``"greaterThan"``): the panel shows it the same way, and
+    the model has no qualifier for the XML estimate either.
     """
     consumables: dict[str, HpConsumable] = {}
 

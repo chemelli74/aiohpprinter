@@ -635,6 +635,31 @@ def test_parse_cdm_consumables_filters_supplies() -> None:
     assert list(parse_cdm_consumables(document)) == ["CMY", "K"]
 
 
+@pytest.mark.parametrize(
+    "symbol",
+    [
+        pytest.param("none", id="exact"),
+        pytest.param("lessThan", id="upper-bound"),
+        pytest.param("greaterThan", id="lower-bound"),
+    ],
+)
+def test_parse_cdm_consumables_keeps_bounded_page_estimate(symbol: str) -> None:
+    """The page estimate is kept whatever its display symbol."""
+    pages = 100
+    document = {
+        "suppliesList": [
+            {
+                "supplyType": "inkCartridge",
+                "supplyColorCode": "K",
+                "approximatePagesRemainingDisplay": pages,
+                "approximatePagesRemainingDisplaySymbol": symbol,
+            }
+        ]
+    }
+
+    assert parse_cdm_consumables(document)["K"].estimated_pages_remaining == pages
+
+
 def test_parse_cdm_consumables_without_supplies_list() -> None:
     """A document without `suppliesList` yields no consumables."""
     assert parse_cdm_consumables({}) == {}
