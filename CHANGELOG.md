@@ -1,5 +1,12 @@
 # Changelog
 
+## v3.10.0 (2026-12-19)
+
+### Features
+
+- Capture cdm endpoints in the fixture script ([`7e3447b`](https://github.com/chemelli74/aiohpprinter/commit/7e3447b8f82a4604f08691f145afde1b6491252b))
+
+
 ## v3.9.1 (2026-12-11)
 
 ### Bug fixes

@@ -35,7 +35,7 @@ from .models import (
     HpWifi,
 )
 
-__version__ = "3.9.1"
+__version__ = "3.10.0"
 
 __all__ = [
     "HpAdapter",

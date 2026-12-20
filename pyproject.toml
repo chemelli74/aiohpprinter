@@ -1,6 +1,6 @@
 [project]
 name = "aiohpprinter"
-version = "3.9.1"
+version = "3.10.0"
 requires-python = ">=3.12"
 description = "Python library to get information from HP printers"
 authors = [
@@ -44,7 +44,7 @@ dev = [
 
 [tool.uv-version]
 # Source of truth for the uv version. All other version references must be derived from this value.
-version = "0.13.16" # renovate: depName=uv datasource=pypi
+version = "0.14.0" # renovate: depName=uv datasource=pypi
 
 [tool.semantic_release]
 version_toml = ["pyproject.toml:project.version"]

@@ -4,7 +4,7 @@
 downloaded by hand from the printer's EWS (firmware 6.28.3) and redacted by
 hand. This firmware no longer serves `/DevMgmt/*.xml` (HTTP 404); it speaks
 the JSON CDM API instead, so only the CDM endpoints `aiohpprinter` reads
-are included. `scripts/capture_fixture.py` does not capture CDM endpoints.
+are included.
 
 Printer model: **HP Color LaserJet Pro MFP 3302**
 
