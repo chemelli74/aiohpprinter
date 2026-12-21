@@ -660,6 +660,27 @@ def test_parse_cdm_consumables_keeps_bounded_page_estimate(symbol: str) -> None:
     assert parse_cdm_consumables(document)["K"].estimated_pages_remaining == pages
 
 
+def test_parse_cdm_consumables_depleted_supply_has_no_levels() -> None:
+    """A depleted supply omits the displayed values, so they stay `None`."""
+    document = {
+        "suppliesList": [
+            {
+                "approximatePagesRemainingDisplaySymbol": "depleted",
+                "levelState": "veryLow",
+                "percentLifeDisplaySymbol": "depleted",
+                "supplyColorCode": "K",
+                "supplyState": "warning",
+                "supplyType": "tonerCartridge",
+            }
+        ]
+    }
+
+    consumable = parse_cdm_consumables(document)["K"]
+
+    assert consumable.percentage_level_remaining is None
+    assert consumable.estimated_pages_remaining is None
+
+
 def test_parse_cdm_consumables_without_supplies_list() -> None:
     """A document without `suppliesList` yields no consumables."""
     assert parse_cdm_consumables({}) == {}
