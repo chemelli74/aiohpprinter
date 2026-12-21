@@ -196,12 +196,29 @@ def test_status_uses_first_entry_when_the_printer_reports_several() -> None:
             id="only-informational",
         ),
         pytest.param(
+            "<Status><StatusCategory>usedConsumable</StatusCategory>"
+            '<LocString lang="en">Used cartridge</LocString></Status>'
+            "<Status><StatusCategory>inPowerSave</StatusCategory>"
+            '<LocString lang="en">Power Save</LocString></Status>',
+            "inpowersave",
+            "Power Save",
+            id="usedconsumable-then-real",
+        ),
+        pytest.param(
             "<Status><StatusCategory>cartridgeLow</StatusCategory></Status>"
             "<Status><StatusCategory>inPowerSave</StatusCategory>"
             '<LocString lang="en">Power Save</LocString></Status>',
             "inpowersave",
             "Power Save",
             id="cartridgelow-then-real",
+        ),
+        pytest.param(
+            "<Status><StatusCategory>nonHPSupplyDetected</StatusCategory></Status>"
+            "<Status><StatusCategory>inPowerSave</StatusCategory>"
+            '<LocString lang="en">Power Save</LocString></Status>',
+            "inpowersave",
+            "Power Save",
+            id="nonhpsupplydetected-then-real",
         ),
     ],
 )

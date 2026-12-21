@@ -1,5 +1,17 @@
 # Changelog
 
+## v3.10.1 (2026-12-21)
+
+### Documentation
+
+- Contrib-readme-action has updated readme ([`01423be`](https://github.com/chemelli74/aiohpprinter/commit/01423bece8ac0a4119410b2e07294b4a061c3d6d))
+
+
+### Bug fixes
+
+- Skip usedconsumable when reading printer status ([`0814152`](https://github.com/chemelli74/aiohpprinter/commit/08141523da127f2046ffb0627cbd9de1a87254c1))
+
+
 ## v3.10.0 (2026-12-19)
 
 ### Features
