@@ -289,6 +289,13 @@ Thanks goes to these wonderful people ([emoji key](https://allcontributors.org/d
                 </a>
             </td>
             <td align="center">
+                <a href="https://github.com/servaasvdc">
+                    <img src="https://avatars.githubusercontent.com/u/4853491?v=4" width="100;" alt="servaasvdc"/>
+                    <br />
+                    <sub><b>Servaas Vandecappelle</b></sub>
+                </a>
+            </td>
+            <td align="center">
                 <a href="https://github.com/Valexander7">
                     <img src="https://avatars.githubusercontent.com/u/156557593?v=4" width="100;" alt="Valexander7"/>
                     <br />
