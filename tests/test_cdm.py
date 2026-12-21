@@ -675,6 +675,64 @@ def test_parse_cdm_consumables_filters_supplies() -> None:
     assert list(parse_cdm_consumables(document)) == ["CMY", "K"]
 
 
+@pytest.mark.parametrize(
+    ("symbol", "expected"),
+    [
+        pytest.param({}, 100, id="no-symbol"),
+        pytest.param(
+            {"approximatePagesRemainingDisplaySymbol": "none"}, 100, id="exact"
+        ),
+        pytest.param(
+            {"approximatePagesRemainingDisplaySymbol": "lessThan"},
+            None,
+            id="upper-bound",
+        ),
+        pytest.param(
+            {"approximatePagesRemainingDisplaySymbol": "greaterThan"},
+            None,
+            id="lower-bound",
+        ),
+    ],
+)
+def test_parse_cdm_consumables_drops_bounded_page_estimate(
+    symbol: dict[str, str], expected: int | None
+) -> None:
+    """Only an exact page estimate is kept; a bound leaves it `None`."""
+    document = {
+        "suppliesList": [
+            {
+                "supplyType": "inkCartridge",
+                "supplyColorCode": "K",
+                "approximatePagesRemainingDisplay": 100,
+                **symbol,
+            }
+        ]
+    }
+
+    assert parse_cdm_consumables(document)["K"].estimated_pages_remaining == expected
+
+
+def test_parse_cdm_consumables_depleted_supply_has_no_levels() -> None:
+    """A depleted supply omits the displayed values, so they stay `None`."""
+    document = {
+        "suppliesList": [
+            {
+                "approximatePagesRemainingDisplaySymbol": "depleted",
+                "levelState": "veryLow",
+                "percentLifeDisplaySymbol": "depleted",
+                "supplyColorCode": "K",
+                "supplyState": "warning",
+                "supplyType": "tonerCartridge",
+            }
+        ]
+    }
+
+    consumable = parse_cdm_consumables(document)["K"]
+
+    assert consumable.percentage_level_remaining is None
+    assert consumable.estimated_pages_remaining is None
+
+
 def test_parse_cdm_consumables_without_supplies_list() -> None:
     """A document without `suppliesList` yields no consumables."""
     assert parse_cdm_consumables({}) == {}

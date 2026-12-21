@@ -1,0 +1,73 @@
+{
+  "suppliesList": [
+    {
+      "brand": "HP",
+      "colors": ["C", "M", "Y"],
+      "iconHint": "triDot",
+      "isGenuineHP": "true",
+      "isRefilled": "false",
+      "isSetup": "false",
+      "isTrial": "false",
+      "isUsed": "false",
+      "lastUsedDate": "2026-08-01T00:00:00.000Z",
+      "levelState": "ok",
+      "manufactureDate": "2026-08-01T00:00:00.000Z",
+      "nonHpInkUsed": "false",
+      "percentLifeDisplay": 100,
+      "region": 4,
+      "selectabilityNumber": "308",
+      "selectabilitySubBrand": "generic",
+      "serialNumber": "10000000",
+      "slot": 1,
+      "slotIdentifier": 109,
+      "stateReasons": ["newGenuineHpInform"],
+      "supplyAgentType": "marking",
+      "supplyColorCode": "CMY",
+      "supplyState": "inform",
+      "supplyType": "inkCartridge",
+      "supplyUniqueId": "redacted0",
+      "supportedParts": [
+        {
+          "selectabilityNumber": "HP 308"
+        }
+      ]
+    },
+    {
+      "brand": "HP",
+      "colors": ["K"],
+      "firstInstallDate": "2025-10-01T00:00:00.000Z",
+      "iconHint": "singleCircle",
+      "isGenuineHP": "true",
+      "isRefilled": "false",
+      "isSetup": "false",
+      "isTrial": "false",
+      "isUsed": "false",
+      "lastUsedDate": "2026-08-01T00:00:00.000Z",
+      "levelState": "ok",
+      "manufactureDate": "2025-08-01T00:00:00.000Z",
+      "nonHpInkUsed": "false",
+      "percentLifeDisplay": 50,
+      "region": 4,
+      "selectabilityNumber": "308 SETUP",
+      "selectabilitySubBrand": "generic",
+      "serialNumber": "10000001",
+      "slot": 2,
+      "slotIdentifier": 108,
+      "stateReasons": ["newGenuineHpInform"],
+      "supplyAgentType": "marking",
+      "supplyColorCode": "K",
+      "supplyState": "inform",
+      "supplyType": "inkCartridge",
+      "supplyUniqueId": "redacted1",
+      "supportedParts": [
+        {
+          "selectabilityNumber": "HP 308"
+        },
+        {
+          "selectabilityNumber": "HP 308E"
+        }
+      ]
+    }
+  ],
+  "version": "1.5.0"
+}
