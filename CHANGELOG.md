@@ -1,5 +1,12 @@
 # Changelog
 
+## v3.10.2 (2026-12-21)
+
+### Bug fixes
+
+- Skip nonhpsupplydetected status entries ([`bbfc28a`](https://github.com/chemelli74/aiohpprinter/commit/bbfc28aae337a6b5a17fc86bdff7e3a910f74e42))
+
+
 ## v3.10.1 (2026-12-21)
 
 ### Documentation
