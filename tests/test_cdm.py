@@ -287,9 +287,9 @@ async def test_failed_status_check_is_not_repeated_after_each_404(
     """A status check that failed after a 404 is not repeated on every call.
 
     The adapters endpoint answers 404 and the status endpoint 500: the first
-    call checks the status once, later calls only request their own
-    endpoint. `status()` itself still asks again, so the protocol can be
-    detected once the status endpoint recovers.
+    call checks the status once, later calls request nothing, since the
+    adapters endpoint is known to be missing. `status()` itself still asks
+    again, so the protocol can be detected once the status endpoint recovers.
     """
     xml_status = RouteResponse(status=HTTPStatus.INTERNAL_SERVER_ERROR)
     printer = await make_printer(
@@ -301,12 +301,7 @@ async def test_failed_status_check_is_not_repeated_after_each_404(
         with pytest.raises(HpPrinterHttpError):
             await printer.adapters()
 
-    assert server_requests == [
-        ENDPOINT_ADAPTERS,
-        PRODUCT_STATUS,
-        ENDPOINT_ADAPTERS,
-        ENDPOINT_ADAPTERS,
-    ]
+    assert server_requests == [ENDPOINT_ADAPTERS, PRODUCT_STATUS]
 
     # Once the XML status endpoint answers 404, `status()` finds CDM.
     xml_status.status = HTTPStatus.NOT_FOUND
@@ -401,7 +396,7 @@ async def test_missing_optional_xml_endpoint_does_not_switch_to_cdm(
 
     `device()` is the first call and its XML endpoint is missing, while the
     CDM identity endpoint answers: the status check finds XML, so the 404 is
-    raised, and later calls neither check the status again nor use CDM.
+    raised, and later calls neither request it again nor use CDM.
     """
     printer = await make_printer(
         fixture_routes(XML_FIXTURE)
@@ -418,7 +413,7 @@ async def test_missing_optional_xml_endpoint_does_not_switch_to_cdm(
     server_requests.clear()
     with pytest.raises(HpPrinterHttpError):
         await printer.device()
-    assert server_requests == [PRODUCT_CONFIG]
+    assert server_requests == []
     assert (
         to_json_safe(await printer.consumables())
         == load_expected(XML_FIXTURE)["consumables"]
@@ -444,6 +439,25 @@ async def test_http_error_from_status_check_keeps_the_404(
     assert isinstance(err.value.__cause__, HpPrinterHttpError)
     assert err.value.__cause__.status == HTTPStatus.INTERNAL_SERVER_ERROR
     assert server_requests == [PRODUCT_CONFIG, PRODUCT_STATUS]
+
+
+async def test_missing_status_endpoint_requested_again(
+    make_printer: MakePrinter, server_requests: list[str]
+) -> None:
+    """The other protocol's status endpoint is retried after its 404.
+
+    That 404 is how a firmware change back to it would be noticed.
+    """
+    routes = _cdm_routes()
+    printer = await make_printer(routes)
+    await printer.status()
+
+    routes[CDM_STATUS].status = HTTPStatus.NOT_FOUND
+    server_requests.clear()
+    with pytest.raises(HpPrinterHttpError):
+        await printer.status()
+
+    assert server_requests == [CDM_STATUS, PRODUCT_STATUS]
 
 
 @pytest.mark.parametrize(
@@ -475,6 +489,32 @@ async def test_status_switches_protocol_on_404(
     server_requests.clear()
     assert to_json_safe(await printer.device()) == new_expected["device"]
     assert server_requests == [new.device]
+
+
+async def test_protocol_switch_requests_missing_endpoints_again(
+    make_printer: MakePrinter, server_requests: list[str]
+) -> None:
+    """A 404 remembered before a protocol switch does not outlive it.
+
+    `device()` on a fresh client gets a 404 from the XML endpoint before the
+    status check finds CDM; once the firmware switches to XML, `device()`
+    requests that endpoint again.
+    """
+    routes = fixture_routes(XML_FIXTURE) | fixture_routes(CDM_FIXTURE)
+    routes[PRODUCT_STATUS].status = HTTPStatus.NOT_FOUND
+    routes[PRODUCT_CONFIG].status = HTTPStatus.NOT_FOUND
+    printer = await make_printer(routes)
+    await printer.device()
+
+    # The firmware changes protocol.
+    routes[CDM_STATUS].status = HTTPStatus.NOT_FOUND
+    routes[PRODUCT_STATUS].status = HTTPStatus.OK
+    routes[PRODUCT_CONFIG].status = HTTPStatus.OK
+    await printer.status()
+
+    server_requests.clear()
+    assert to_json_safe(await printer.device()) == load_expected(XML_FIXTURE)["device"]
+    assert server_requests == [PRODUCT_CONFIG]
 
 
 @pytest.mark.parametrize(
