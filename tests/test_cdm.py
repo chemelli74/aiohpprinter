@@ -676,28 +676,40 @@ def test_parse_cdm_consumables_filters_supplies() -> None:
 
 
 @pytest.mark.parametrize(
-    "symbol",
+    ("symbol", "expected"),
     [
-        pytest.param("none", id="exact"),
-        pytest.param("lessThan", id="upper-bound"),
-        pytest.param("greaterThan", id="lower-bound"),
+        pytest.param({}, 100, id="no-symbol"),
+        pytest.param(
+            {"approximatePagesRemainingDisplaySymbol": "none"}, 100, id="exact"
+        ),
+        pytest.param(
+            {"approximatePagesRemainingDisplaySymbol": "lessThan"},
+            None,
+            id="upper-bound",
+        ),
+        pytest.param(
+            {"approximatePagesRemainingDisplaySymbol": "greaterThan"},
+            None,
+            id="lower-bound",
+        ),
     ],
 )
-def test_parse_cdm_consumables_keeps_bounded_page_estimate(symbol: str) -> None:
-    """The page estimate is kept whatever its display symbol."""
-    pages = 100
+def test_parse_cdm_consumables_drops_bounded_page_estimate(
+    symbol: dict[str, str], expected: int | None
+) -> None:
+    """Only an exact page estimate is kept; a bound leaves it `None`."""
     document = {
         "suppliesList": [
             {
                 "supplyType": "inkCartridge",
                 "supplyColorCode": "K",
-                "approximatePagesRemainingDisplay": pages,
-                "approximatePagesRemainingDisplaySymbol": symbol,
+                "approximatePagesRemainingDisplay": 100,
+                **symbol,
             }
         ]
     }
 
-    assert parse_cdm_consumables(document)["K"].estimated_pages_remaining == pages
+    assert parse_cdm_consumables(document)["K"].estimated_pages_remaining == expected
 
 
 def test_parse_cdm_consumables_depleted_supply_has_no_levels() -> None:

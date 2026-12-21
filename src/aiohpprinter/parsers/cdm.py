@@ -87,10 +87,9 @@ def parse_cdm_consumables(document: dict[str, Any]) -> dict[str, HpConsumable]:
     ``"veryLow"``, ...). ``percentLifeDisplay`` and
     ``approximatePagesRemainingDisplay`` are rounded values the printer shows
     on its panel; laser firmware omits both once a cartridge is depleted.
-    ``estimated_pages_remaining`` keeps the page count even when
-    ``approximatePagesRemainingDisplaySymbol`` marks it as a bound
-    (``"lessThan"``, ``"greaterThan"``): the panel shows it the same way, and
-    the model has no qualifier for the XML estimate either.
+    ``estimated_pages_remaining`` stays `None` when
+    ``approximatePagesRemainingDisplaySymbol`` marks the page count as a bound
+    (``"lessThan"``, ``"greaterThan"``), since the model cannot carry it.
     """
     consumables: dict[str, HpConsumable] = {}
 
@@ -110,7 +109,7 @@ def parse_cdm_consumables(document: dict[str, Any]) -> dict[str, HpConsumable]:
             brand=text(item, "brand"),
             station=text(item, "slot"),
             percentage_level_remaining=percentage(item, "percentLifeDisplay"),
-            estimated_pages_remaining=integer(item, "approximatePagesRemainingDisplay"),
+            estimated_pages_remaining=_exact_pages_remaining(item),
             selectibility_number=text(item, "orderSelectabilityNumber"),
             manufactured_at=timestamp(item, "manufactureDate"),
             installed_at=timestamp(item, "firstInstallDate"),
@@ -121,6 +120,14 @@ def parse_cdm_consumables(document: dict[str, Any]) -> dict[str, HpConsumable]:
         )
 
     return {key: consumables[key] for key in sorted(consumables)}
+
+
+def _exact_pages_remaining(item: dict[str, Any]) -> int | None:
+    """Return the page estimate of a supply, `None` if only a bound is given."""
+    if text(item, "approximatePagesRemainingDisplaySymbol") not in (None, "none"):
+        return None
+
+    return integer(item, "approximatePagesRemainingDisplay")
 
 
 def parse_cdm_printer_usage(document: dict[str, Any]) -> HpPrinterUsage:
