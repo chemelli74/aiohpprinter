@@ -11,6 +11,7 @@ client -> parser -> model.
 
 from __future__ import annotations
 
+import logging
 from http import HTTPStatus
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
@@ -472,3 +473,27 @@ async def test_failing_endpoint_requested_again(
         server_requests.clear()
         await printer.update()
         assert "/ePrint/ePrintConfigDyn.xml" in server_requests
+
+
+async def test_update_logs_why_optional_endpoints_fail(
+    make_printer: MakePrinter,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """The debug log for a failing optional endpoint names the error."""
+    printer = await make_printer(
+        {
+            path: route if path in REQUIRED_ENDPOINTS else RouteResponse(status=503)
+            for path, route in fixture_routes(FULL_FIXTURE).items()
+        }
+    )
+    with caplog.at_level(logging.DEBUG, logger="aiohpprinter"):
+        await printer.update()
+
+    assert (
+        "Optional endpoint unavailable: /DevMgmt/ProductUsageDyn.xml: "
+        f"{printer.base_url}/DevMgmt/ProductUsageDyn.xml returned HTTP 503"
+    ) in caplog.text
+    assert (
+        "Optional endpoint unavailable for eprint: "
+        f"{printer.base_url}/ePrint/ePrintConfigDyn.xml returned HTTP 503"
+    ) in caplog.text
