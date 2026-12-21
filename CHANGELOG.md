@@ -1,5 +1,17 @@
 # Changelog
 
+## v3.11.0 (2026-12-21)
+
+### Features
+
+- Stop requesting endpoints the printer does not have ([`69c626f`](https://github.com/chemelli74/aiohpprinter/commit/69c626f5ee59067e719f7f4ecf00d64bbe4d6c41))
+
+
+### Documentation
+
+- Contrib-readme-action has updated readme ([`37ad163`](https://github.com/chemelli74/aiohpprinter/commit/37ad163d94c6af5fdacd00612a2309fda95352c5))
+
+
 ## v3.10.2 (2026-12-21)
 
 ### Bug fixes
