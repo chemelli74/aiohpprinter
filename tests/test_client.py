@@ -11,6 +11,7 @@ client -> parser -> model.
 
 from __future__ import annotations
 
+from http import HTTPStatus
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -421,3 +422,53 @@ async def test_update_tolerates_missing_optional_endpoints(
     assert data.wifi is None
     assert data.io_config is None
     assert data.logs is None
+
+
+async def test_update_skips_endpoints_answering_404(
+    make_printer: MakePrinter, server_requests: list[str]
+) -> None:
+    """Endpoints the printer does not have are requested only once."""
+    printer = await make_printer(
+        {
+            path: route
+            for path, route in fixture_routes(FULL_FIXTURE).items()
+            if path in REQUIRED_ENDPOINTS
+        }
+    )
+    await printer.update()
+
+    server_requests.clear()
+    await printer.update()
+
+    assert server_requests == [STATUS_ENDPOINT, "/DevMgmt/ProductConfigDyn.xml"]
+
+
+@pytest.mark.parametrize(
+    ("first_status", "later_status"),
+    [
+        pytest.param(HTTPStatus.OK, HTTPStatus.NOT_FOUND, id="answered_before"),
+        pytest.param(
+            HTTPStatus.SERVICE_UNAVAILABLE,
+            HTTPStatus.SERVICE_UNAVAILABLE,
+            id="not_a_404",
+        ),
+    ],
+)
+async def test_failing_endpoint_requested_again(
+    make_printer: MakePrinter,
+    server_requests: list[str],
+    first_status: HTTPStatus,
+    later_status: HTTPStatus,
+) -> None:
+    """Only an endpoint that never answered is skipped after a 404."""
+    routes = fixture_routes(FULL_FIXTURE)
+    route = routes["/ePrint/ePrintConfigDyn.xml"]
+    route.status = first_status
+    printer = await make_printer(routes)
+    await printer.update()
+
+    route.status = later_status
+    for _ in range(2):
+        server_requests.clear()
+        await printer.update()
+        assert "/ePrint/ePrintConfigDyn.xml" in server_requests
