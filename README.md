@@ -157,10 +157,10 @@ the corresponding field `None` (or an empty list) instead of failing when
 one is missing.
 
 An endpoint that answers 404 without ever having answered successfully is
-taken as missing on that model: it is not requested again for the life of
-the `HpPrinter` instance, and calls that need it raise the same 404
-`HpPrinterHttpError` without a request. This keeps the load on the
-printer's embedded web server down. The two status endpoints are the
+taken as missing on that model: it is not requested again until the
+printer switches between the XML and CDM APIs, and calls that need it raise
+the same 404 `HpPrinterHttpError` without a request. This keeps the load on
+the printer's embedded web server down. The two status endpoints are the
 exception, since their 404 is how a protocol switch is detected.
 
 ## Exception handling

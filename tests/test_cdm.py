@@ -491,6 +491,32 @@ async def test_status_switches_protocol_on_404(
     assert server_requests == [new.device]
 
 
+async def test_protocol_switch_requests_missing_endpoints_again(
+    make_printer: MakePrinter, server_requests: list[str]
+) -> None:
+    """A 404 remembered before a protocol switch does not outlive it.
+
+    `device()` on a fresh client gets a 404 from the XML endpoint before the
+    status check finds CDM; once the firmware switches to XML, `device()`
+    requests that endpoint again.
+    """
+    routes = fixture_routes(XML_FIXTURE) | fixture_routes(CDM_FIXTURE)
+    routes[PRODUCT_STATUS].status = HTTPStatus.NOT_FOUND
+    routes[PRODUCT_CONFIG].status = HTTPStatus.NOT_FOUND
+    printer = await make_printer(routes)
+    await printer.device()
+
+    # The firmware changes protocol.
+    routes[CDM_STATUS].status = HTTPStatus.NOT_FOUND
+    routes[PRODUCT_STATUS].status = HTTPStatus.OK
+    routes[PRODUCT_CONFIG].status = HTTPStatus.OK
+    await printer.status()
+
+    server_requests.clear()
+    assert to_json_safe(await printer.device()) == load_expected(XML_FIXTURE)["device"]
+    assert server_requests == [PRODUCT_CONFIG]
+
+
 @pytest.mark.parametrize(
     ("current", "other"),
     [pytest.param(XML, CDM, id="xml"), pytest.param(CDM, XML, id="cdm")],

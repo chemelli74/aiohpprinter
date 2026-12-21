@@ -176,6 +176,8 @@ class HpPrinter:
             except HpPrinterError as other_ex:
                 raise other_ex from ex
             is_cdm = not is_cdm
+            # The other protocol's endpoints may answer now.
+            self._endpoint_found.clear()
             _LOGGER.debug(
                 "%s speaks the %s API", self._base_url, "CDM" if is_cdm else "XML"
             )
