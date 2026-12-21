@@ -660,19 +660,23 @@ def test_parse_cdm_device_falls_back_to_base_model_name() -> None:
 
 
 def test_parse_cdm_consumables_filters_supplies() -> None:
-    """Only ink/toner supplies with a color code become consumables."""
+    """Only ink/toner supplies with a color code become consumables.
+
+    An ink tank keeps a key of its own next to the cartridge of its color.
+    """
     document = {
         "suppliesList": [
             "not-a-supply",
             {"supplyType": "tonerCartridge", "supplyColorCode": "K"},
             {"supplyType": "inkCartridge", "supplyColorCode": "CMY"},
+            {"supplyType": "inkTank", "supplyColorCode": "K"},
             {"supplyType": "tonerCartridge"},
             {"supplyType": "imagingDrum", "supplyColorCode": "K"},
             {"supplyType": "tonerCollectionUnit", "supplyColorCode": "X"},
         ]
     }
 
-    assert list(parse_cdm_consumables(document)) == ["CMY", "K"]
+    assert list(parse_cdm_consumables(document)) == ["CMY", "K", "K_tank"]
 
 
 @pytest.mark.parametrize(
