@@ -15,7 +15,7 @@ from dataclasses import dataclass, field
 from enum import StrEnum
 from typing import TYPE_CHECKING
 
-from .const import _LOGGER
+from .const import _LOGGER, CDM_INK_TANK_SUFFIX
 
 if TYPE_CHECKING:
     from datetime import datetime
@@ -142,7 +142,8 @@ class HpConsumable:
 
     ``consumable_id`` is the value the two source endpoints are joined on:
     the consumable label code (for example ``"C"``, ``"M"``, ``"Y"``,
-    ``"K"``, or ``"CMY"`` for a combined cartridge).
+    ``"K"``, or ``"CMY"`` for a combined cartridge). A CDM ink tank has
+    :data:`~aiohpprinter.const.CDM_INK_TANK_SUFFIX` appended (``"K_tank"``).
     """
 
     consumable_id: str
@@ -184,7 +185,9 @@ class HpConsumable:
 
         Consumables without a color, such as printheads, return `None`.
         """
-        return _CONSUMABLE_COLORS.get(self.consumable_id)
+        return _CONSUMABLE_COLORS.get(
+            self.consumable_id.removesuffix(CDM_INK_TANK_SUFFIX)
+        )
 
 
 @dataclass(frozen=True, slots=True)
