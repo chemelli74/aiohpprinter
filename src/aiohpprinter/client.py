@@ -87,6 +87,8 @@ if TYPE_CHECKING:
         HpWifi,
     )
 
+STATUS_ENDPOINTS = frozenset({ENDPOINT_PRODUCT_STATUS, ENDPOINT_CDM_STATUS})
+
 
 class HpPrinter:
     """Async client for an HP printer's embedded web server (EWS).
@@ -124,6 +126,9 @@ class HpPrinter:
         self._cdm: bool | None = None
         # Lets calls started together on a fresh client share one detection.
         self._detection_lock = asyncio.Lock()
+        # True once an endpoint answered; False when it answered 404 first,
+        # then it is not requested again, to spare the printer's EWS.
+        self._endpoint_found: dict[str, bool] = {}
 
     @property
     def base_url(self) -> str:
@@ -171,6 +176,8 @@ class HpPrinter:
             except HpPrinterError as other_ex:
                 raise other_ex from ex
             is_cdm = not is_cdm
+            # The other protocol's endpoints may answer now.
+            self._endpoint_found.clear()
             _LOGGER.debug(
                 "%s speaks the %s API", self._base_url, "CDM" if is_cdm else "XML"
             )
@@ -451,9 +458,28 @@ class HpPrinter:
             _LOGGER.debug("Optional endpoint unavailable: %s", endpoint)
             return None
 
+    def _remember_missing(self, endpoint: str, status: int) -> None:
+        """Stop requesting `endpoint` if it answered 404 and never succeeded.
+
+        The status endpoints are always requested: their 404 is how
+        `status()` notices a firmware update switching the protocol.
+        """
+        if (
+            status != HTTPStatus.NOT_FOUND
+            or endpoint in self._endpoint_found
+            or endpoint in STATUS_ENDPOINTS
+        ):
+            return
+        self._endpoint_found[endpoint] = False
+        _LOGGER.debug("%s%s not found, not requested again", self._base_url, endpoint)
+
     async def _request(self, endpoint: str) -> dict[str, Any]:
         """Fetch `endpoint` and parse it into a nested dict document."""
         url = self._base_url.with_path(endpoint)
+
+        if self._endpoint_found.get(endpoint) is False:
+            message = f"{url} returned HTTP 404 before, not requested again"
+            raise HpPrinterHttpError(HTTPStatus.NOT_FOUND, message)
 
         try:
             # Some printers ship self-signed certificates; redirect covered too.
@@ -461,8 +487,11 @@ class HpPrinter:
                 url, timeout=self._timeout, ssl=False
             ) as response:
                 if response.status >= 400:  # noqa: PLR2004
+                    self._remember_missing(endpoint, response.status)
                     message = f"{url} returned HTTP {response.status}"
                     raise HpPrinterHttpError(response.status, message)
+
+                self._endpoint_found[endpoint] = True
 
                 try:
                     content = await response.text()
