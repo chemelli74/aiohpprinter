@@ -446,16 +446,16 @@ class HpPrinter:
         """Await `func`, turning any `HpPrinterError` into `None`."""
         try:
             return await func()
-        except HpPrinterError:
-            _LOGGER.debug("Optional endpoint unavailable for %s", func.__name__)
+        except HpPrinterError as ex:
+            _LOGGER.debug("Optional endpoint unavailable for %s: %s", func.__name__, ex)
             return None
 
     async def _safe_request(self, endpoint: str) -> dict[str, Any] | None:
         """Fetch and parse `endpoint`, turning any `HpPrinterError` into `None`."""
         try:
             return await self._request(endpoint)
-        except HpPrinterError:
-            _LOGGER.debug("Optional endpoint unavailable: %s", endpoint)
+        except HpPrinterError as ex:
+            _LOGGER.debug("Optional endpoint unavailable: %s: %s", endpoint, ex)
             return None
 
     def _remember_missing(self, endpoint: str, status: int) -> None:
