@@ -1,0 +1,191 @@
+{
+  "suppliesList": [
+    {
+      "brand": "HP",
+      "colors": ["C", "M", "Y", "K"],
+      "firstInstallDate": "2024-10-31T00:00:00Z",
+      "isDummy": "false",
+      "isGenuineHP": "true",
+      "levelState": "unknown",
+      "nonHpInkUsed": "false",
+      "serviceCode": "redacted0",
+      "slot": 1,
+      "slotIdentifier": 107,
+      "stateReasons": ["none"],
+      "supplyAgentType": "marking",
+      "supplyColorCode": "CMYK",
+      "supplyState": "ok",
+      "supplyType": "printHead",
+      "supplyUniqueId": "redacted0"
+    },
+    {
+      "approximatePagesRemainingDisplay": 300,
+      "approximatePagesRemainingDisplaySymbol": "none",
+      "brand": "HP",
+      "capacity": 12100,
+      "capacityUnit": "milligrams",
+      "colors": ["C"],
+      "firstInstallDate": "2026-07-05T00:00:00Z",
+      "isGenuineHP": "true",
+      "isRefilled": "false",
+      "isSetup": "false",
+      "isTrial": "false",
+      "isUsed": "false",
+      "lastUsedDate": "2026-12-12T17:00:00Z",
+      "levelState": "ok",
+      "manufactureDate": "2025-07-06T01:00:00Z",
+      "nonHpInkUsed": "false",
+      "orderPartNumber": "4S6W2N",
+      "orderSelectabilityNumber": "937",
+      "percentLifeDisplay": 50,
+      "productNumber": "4S6W2N",
+      "region": 4,
+      "selectabilityNumber": "937",
+      "serialNumber": "10000001",
+      "slot": 2,
+      "slotIdentifier": 103,
+      "stateReasons": ["none"],
+      "supplyAgentType": "marking",
+      "supplyColorCode": "C",
+      "supplyState": "ok",
+      "supplyType": "inkCartridge",
+      "supplyUniqueId": "redacted1",
+      "supportedParts": [
+        {
+          "selectabilityNumber": "HP 937E"
+        },
+        {
+          "selectabilityNumber": "HP 937"
+        }
+      ],
+      "warrantyEndDate": "2027-07-06T01:00:00Z"
+    },
+    {
+      "approximatePagesRemainingDisplay": 600,
+      "approximatePagesRemainingDisplaySymbol": "greaterThan",
+      "brand": "HP",
+      "capacity": 12100,
+      "capacityUnit": "milligrams",
+      "colors": ["M"],
+      "firstInstallDate": "2026-09-15T00:00:00Z",
+      "isGenuineHP": "true",
+      "isRefilled": "false",
+      "isSetup": "false",
+      "isTrial": "false",
+      "isUsed": "false",
+      "lastUsedDate": "2026-12-12T17:00:00Z",
+      "levelState": "ok",
+      "manufactureDate": "2025-06-14T01:00:00Z",
+      "nonHpInkUsed": "false",
+      "orderPartNumber": "4S6W3N",
+      "orderSelectabilityNumber": "937",
+      "percentLifeDisplay": 90,
+      "productNumber": "4S6W3N",
+      "region": 4,
+      "selectabilityNumber": "937",
+      "serialNumber": "10000002",
+      "slot": 3,
+      "slotIdentifier": 104,
+      "stateReasons": ["none"],
+      "supplyAgentType": "marking",
+      "supplyColorCode": "M",
+      "supplyState": "ok",
+      "supplyType": "inkCartridge",
+      "supplyUniqueId": "redacted2",
+      "supportedParts": [
+        {
+          "selectabilityNumber": "HP 937E"
+        },
+        {
+          "selectabilityNumber": "HP 937"
+        }
+      ],
+      "warrantyEndDate": "2027-06-14T01:00:00Z"
+    },
+    {
+      "approximatePagesRemainingDisplay": 500,
+      "approximatePagesRemainingDisplaySymbol": "none",
+      "brand": "HP",
+      "capacity": 12100,
+      "capacityUnit": "milligrams",
+      "colors": ["Y"],
+      "firstInstallDate": "2026-08-17T00:00:00Z",
+      "isGenuineHP": "true",
+      "isRefilled": "false",
+      "isSetup": "false",
+      "isTrial": "false",
+      "isUsed": "false",
+      "lastUsedDate": "2026-12-12T17:00:00Z",
+      "levelState": "ok",
+      "manufactureDate": "2025-07-10T01:00:00Z",
+      "nonHpInkUsed": "false",
+      "orderPartNumber": "4S6W4N",
+      "orderSelectabilityNumber": "937",
+      "percentLifeDisplay": 80,
+      "productNumber": "4S6W4N",
+      "region": 4,
+      "selectabilityNumber": "937",
+      "serialNumber": "10000003",
+      "slot": 4,
+      "slotIdentifier": 101,
+      "stateReasons": ["none"],
+      "supplyAgentType": "marking",
+      "supplyColorCode": "Y",
+      "supplyState": "ok",
+      "supplyType": "inkCartridge",
+      "supplyUniqueId": "redacted3",
+      "supportedParts": [
+        {
+          "selectabilityNumber": "HP 937E"
+        },
+        {
+          "selectabilityNumber": "HP 937"
+        }
+      ],
+      "warrantyEndDate": "2027-07-10T01:00:00Z"
+    },
+    {
+      "approximatePagesRemainingDisplay": 100,
+      "approximatePagesRemainingDisplaySymbol": "lessThan",
+      "brand": "HP",
+      "capacity": 31900,
+      "capacityUnit": "milligrams",
+      "colors": ["K"],
+      "firstInstallDate": "2025-11-16T00:00:00Z",
+      "isGenuineHP": "true",
+      "isRefilled": "false",
+      "isSetup": "false",
+      "isTrial": "false",
+      "isUsed": "false",
+      "lastUsedDate": "2026-12-12T17:00:00Z",
+      "levelState": "low",
+      "manufactureDate": "2025-01-07T00:00:00Z",
+      "nonHpInkUsed": "false",
+      "orderPartNumber": "4S6W5N",
+      "orderSelectabilityNumber": "937",
+      "percentLifeDisplay": 20,
+      "productNumber": "4S6W5N",
+      "region": 4,
+      "selectabilityNumber": "937",
+      "serialNumber": "10000004",
+      "slot": 5,
+      "slotIdentifier": 102,
+      "stateReasons": ["lowInform"],
+      "supplyAgentType": "marking",
+      "supplyColorCode": "K",
+      "supplyState": "inform",
+      "supplyType": "inkCartridge",
+      "supplyUniqueId": "redacted4",
+      "supportedParts": [
+        {
+          "selectabilityNumber": "HP 937E"
+        },
+        {
+          "selectabilityNumber": "HP 937"
+        }
+      ],
+      "warrantyEndDate": "2027-01-07T00:00:00Z"
+    }
+  ],
+  "version": "1.3.0"
+}

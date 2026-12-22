@@ -1,5 +1,12 @@
 # Changelog
 
+## v3.11.1 (2026-12-21)
+
+### Bug fixes
+
+- Read ink levels, page estimates and dates from cdm supplies ([`d1aeedd`](https://github.com/chemelli74/aiohpprinter/commit/d1aeedd6e349190173aa92277c784af5f004d069))
+
+
 ## v3.11.0 (2026-12-21)
 
 ### Features

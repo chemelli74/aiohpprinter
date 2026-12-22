@@ -65,7 +65,7 @@ ENDPOINT_FILENAMES: dict[str, str] = {
     ENDPOINT_CDM_LIFETIME_COUNTERS: "cdm_deviceUsage_lifetimeCounters.json",
 }
 
-#: The file whose presence marks a fixture of a printer that speaks CDM.
+#: The CDM status document, which `update()` needs to report a CDM printer online.
 CDM_MARKER_FILENAME = ENDPOINT_FILENAMES[ENDPOINT_CDM_STATUS]
 
 
@@ -101,8 +101,11 @@ def load_xml(fixture_dir: Path, filename: str) -> str | None:
 
 
 def is_cdm_fixture(fixture_dir: Path) -> bool:
-    """Return whether `fixture_dir` captures a printer that speaks CDM."""
-    return (fixture_dir / CDM_MARKER_FILENAME).exists()
+    """Return whether `fixture_dir` captures a printer that speaks CDM.
+
+    Partial fixtures may hold a single CDM document without the status one.
+    """
+    return any(fixture_dir.glob("cdm_*.json"))
 
 
 def _load_xml_only(fixture_dir: Path, filename: str) -> str | None:
