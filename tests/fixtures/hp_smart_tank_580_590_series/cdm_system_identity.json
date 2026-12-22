@@ -1,14 +1,14 @@
 {
   "version": "1.0.0",
   "countryRegion": "CN",
-  "derivativeNumber": "REDACTED",
+  "derivativeNumber": "2100992722",
   "deviceLanguage": "zh-CN",
   "deviceUuid": "REDACTED",
   "firmwareCompatibilityId": "lwp1cn",
   "firmwareDateCode": "202607240158",
   "firmwareRelease": "31.2630.02",
   "firmwareVersion": "LWP1CN2630CR",
-  "installDate": "REDACTED",
+  "installDate": "11/3/2026 12:00:00 AM",
   "makeAndModel": {
     "base": "Smart Tank 580-590 series",
     "family": "Smart Tank 580-590 series",
@@ -17,6 +17,6 @@
   "manufacturer": "HP",
   "productNumber": "9B2C6A",
   "serialNumber": "REDACTED",
-  "serviceId": "REDACTED",
+  "serviceId": "36303",
   "skuIdentifier": "596"
 }
