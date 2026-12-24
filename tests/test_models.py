@@ -81,6 +81,8 @@ def test_printer_status_unknown_category_is_logged(
         pytest.param("K", HpConsumableColor.BLACK, id="black"),
         pytest.param("CMY", HpConsumableColor.TRI_COLOR, id="tri_color"),
         pytest.param("CMYK", None, id="printhead"),
+        pytest.param("K_tank", HpConsumableColor.BLACK, id="black_tank"),
+        pytest.param("CMYK_tank", None, id="unknown_tank"),
     ],
 )
 def test_consumable_color(

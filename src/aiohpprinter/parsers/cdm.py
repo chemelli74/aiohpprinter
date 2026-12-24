@@ -30,6 +30,7 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING
 
+from aiohpprinter.const import CDM_INK_TANK_SUFFIX
 from aiohpprinter.models import (
     HpConsumable,
     HpCopyUsage,
@@ -48,7 +49,7 @@ if TYPE_CHECKING:
 
 #: ``supplyType`` values of ink/toner supplies; other supplies (imaging
 #: drums, toner collection units, ...) are not consumables in this model.
-CDM_MARKING_SUPPLY_TYPES = frozenset({"inkCartridge", "tonerCartridge"})
+CDM_MARKING_SUPPLY_TYPES = frozenset({"inkCartridge", "inkTank", "tonerCartridge"})
 
 
 def parse_cdm_status(document: dict[str, Any]) -> HpPrinterStatus:
@@ -83,13 +84,15 @@ def parse_cdm_consumables(document: dict[str, Any]) -> dict[str, HpConsumable]:
     """Build ink/toner consumables, keyed by color code, from ``suppliesPublic``.
 
     Only supplies whose ``supplyType`` is in :data:`CDM_MARKING_SUPPLY_TYPES`
-    are returned. ``state`` carries the level state (``"ok"``, ``"low"``,
-    ``"veryLow"``, ...). ``percentLifeDisplay`` and
-    ``approximatePagesRemainingDisplay`` are rounded values the printer shows
-    on its panel; laser firmware omits both once a cartridge is depleted.
-    ``estimated_pages_remaining`` stays `None` when
-    ``approximatePagesRemainingDisplaySymbol`` marks the page count as a bound
-    (``"lessThan"``, ``"greaterThan"``), since the model cannot carry it.
+    are returned. An ink tank's key ends in
+    :data:`~aiohpprinter.const.CDM_INK_TANK_SUFFIX`, since Smart Tank models
+    also report a cartridge (printhead) of the same color. ``state`` carries
+    the level state (``"ok"``, ``"low"``, ``"veryLow"``, ...).
+    ``percentLifeDisplay`` and ``approximatePagesRemainingDisplay`` are
+    rounded values the printer shows on its panel; laser firmware omits both
+    once a cartridge is depleted. ``estimated_pages_remaining`` stays `None`
+    when ``approximatePagesRemainingDisplaySymbol`` marks the page count as a
+    bound (``"lessThan"``, ``"greaterThan"``), since the model cannot carry it.
     """
     consumables: dict[str, HpConsumable] = {}
 
@@ -101,6 +104,8 @@ def parse_cdm_consumables(document: dict[str, Any]) -> dict[str, HpConsumable]:
         consumable_id = text(item, "supplyColorCode")
         if consumable_id is None:
             continue
+        if text(item, "supplyType") == "inkTank":
+            consumable_id += CDM_INK_TANK_SUFFIX
 
         consumables[consumable_id] = HpConsumable(
             consumable_id=consumable_id,
@@ -146,6 +151,7 @@ def parse_cdm_scanner_usage(document: dict[str, Any]) -> HpScannerUsage:
     return HpScannerUsage(
         scan_images=integer(document, "scanUsage.totalImages"),
         adf_images=integer(document, "scanUsage.adfImages"),
+        flatbed_images=integer(document, "scanUsage.flatbedImages"),
     )
 
 

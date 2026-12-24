@@ -41,6 +41,10 @@ JSON_CONTENT_TYPES = frozenset({"application/javascript", "application/json"})
 # metadata rather than printer data, dropped once parsed.
 IGNORED_ROOT_KEYS = ("@schemaLocation", "Version")
 
+#: Appended to the color code of a CDM ink tank, so a tank and a cartridge
+#: of the same color (as on HP Smart Tank models) keep separate keys.
+CDM_INK_TANK_SUFFIX = "_tank"
+
 MARKER_COLOR_TO_LABEL_CODE = {
     "Cyan": "C",
     "Yellow": "Y",
