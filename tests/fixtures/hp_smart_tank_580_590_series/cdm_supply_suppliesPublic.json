@@ -6,11 +6,7 @@
       "slot": 1,
       "supplyType": "inkCartridge",
       "supplyColorCode": "CMY",
-      "colors": [
-        "C",
-        "M",
-        "Y"
-      ],
+      "colors": ["C", "M", "Y"],
       "supplyState": "ok",
       "isSetup": "false",
       "isTrial": "false",
@@ -30,9 +26,7 @@
       "slot": 2,
       "supplyType": "inkCartridge",
       "supplyColorCode": "K",
-      "colors": [
-        "K"
-      ],
+      "colors": ["K"],
       "supplyState": "ok",
       "isSetup": "false",
       "isTrial": "false",
@@ -52,9 +46,7 @@
       "slot": 3,
       "supplyType": "inkTank",
       "supplyColorCode": "K",
-      "colors": [
-        "K"
-      ],
+      "colors": ["K"],
       "supplyState": "ok",
       "percentLifeDisplay": 100,
       "iconHint": "colorLetter",
@@ -65,9 +57,7 @@
       "slot": 4,
       "supplyType": "inkTank",
       "supplyColorCode": "C",
-      "colors": [
-        "C"
-      ],
+      "colors": ["C"],
       "supplyState": "ok",
       "percentLifeDisplay": 100,
       "iconHint": "colorLetter",
@@ -78,9 +68,7 @@
       "slot": 5,
       "supplyType": "inkTank",
       "supplyColorCode": "M",
-      "colors": [
-        "M"
-      ],
+      "colors": ["M"],
       "supplyState": "ok",
       "percentLifeDisplay": 100,
       "iconHint": "colorLetter",
@@ -91,9 +79,7 @@
       "slot": 6,
       "supplyType": "inkTank",
       "supplyColorCode": "Y",
-      "colors": [
-        "Y"
-      ],
+      "colors": ["Y"],
       "supplyState": "ok",
       "percentLifeDisplay": 100,
       "iconHint": "colorLetter",
