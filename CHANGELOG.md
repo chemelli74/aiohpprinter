@@ -1,5 +1,18 @@
 # Changelog
 
+## v3.12.1 (2026-12-31)
+
+### Bug fixes
+
+- Update dependency @commitlint/config-conventional to ^21.3.0 ([`5cc1042`](https://github.com/chemelli74/aiohpprinter/commit/5cc1042f86c52b96a33da422f4a04fae84286c01))
+
+
+### Build system
+
+- Bump npm ranges along with the lock file ([`3492661`](https://github.com/chemelli74/aiohpprinter/commit/3492661ddd094d565dd6377b5f229bbed9427e67))
+- Keep devcontainer-lock.json up to date ([`a86070b`](https://github.com/chemelli74/aiohpprinter/commit/a86070b04129a8c2d59cbfd3658dad2b3d9370e7))
+
+
 ## v3.12.0 (2026-12-28)
 
 ### Features
