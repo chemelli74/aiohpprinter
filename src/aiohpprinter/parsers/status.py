@@ -21,6 +21,7 @@ _ROOT_PATH = "ProductStatusDyn.Status"
 # Informational entries some firmware lists before the device state.
 _INFORMATIONAL_CATEGORIES = {
     "cartridgelow",
+    "cartridgeverylow",
     "genuinehp",
     "nonhpsupplydetected",
     "usedconsumable",
