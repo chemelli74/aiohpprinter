@@ -1,0 +1,22 @@
+{
+  "version": "1.0.0",
+  "countryRegion": "US",
+  "derivativeNumber": "2100992723",
+  "deviceLanguage": "en",
+  "deviceUuid": "REDACTED",
+  "firmwareCompatibilityId": "lwp1cn",
+  "firmwareDateCode": "202503070359",
+  "firmwareRelease": "31.2510",
+  "firmwareVersion": "LWP1CN2510AR",
+  "installDate": "10/2/2025 12:00:00 AM",
+  "makeAndModel": {
+    "base": "Smart Tank 5100 series",
+    "family": "Smart Tank 5100 series",
+    "name": "Smart Tank 5100 series"
+  },
+  "manufacturer": "HP",
+  "productNumber": "1F3Y0A",
+  "serialNumber": "REDACTED",
+  "serviceId": "35272",
+  "skuIdentifier": "5101"
+}
